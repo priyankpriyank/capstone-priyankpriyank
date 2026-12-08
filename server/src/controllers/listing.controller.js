@@ -100,8 +100,41 @@ async function createListing(req, res) {
   }
 }
 
+/**
+ * GET /api/listings
+ * Supports optional query params (Req 7.1, 7.2, 7.3):
+ * - search: case-insensitive match on listing title
+ * - category: numeric category_id filter
+ * - sort: 'price_asc' | 'price_desc' | 'newest' | 'oldest'
+ */
 async function getActiveListings(req, res) {
   try {
+    const { search, category, sort } = req.query || {};
+
+    const conditions = ["l.status = 'active'"];
+    const params = [];
+
+    // Req 7.1: Search listings by title (parameterized, NFR 2.1)
+    if (typeof search === "string" && search.trim().length > 0) {
+      params.push(`%${search.trim()}%`);
+      conditions.push(`l.title ILIKE $${params.length}`);
+    }
+
+    // Req 7.2: Filter listings by category
+    if (category && category !== "all" && /^\d+$/.test(String(category))) {
+      params.push(Number(category));
+      conditions.push(`l.category_id = $${params.length}`);
+    }
+
+    // Req 7.3: Allowlist sort mapping (prevents SQL injection)
+    const sortMap = {
+      price_asc: "l.price ASC, l.created_at DESC",
+      price_desc: "l.price DESC, l.created_at DESC",
+      oldest: "l.created_at ASC",
+      newest: "l.created_at DESC"
+    };
+    const orderByClause = sortMap[sort] || sortMap.newest;
+
     const result = await pool.query(
       `SELECT 
          l.listing_id,
@@ -124,8 +157,9 @@ async function getActiveListings(req, res) {
        FROM listings l
        JOIN categories c ON l.category_id = c.category_id
        JOIN users u ON l.owner_user_id = u.user_id
-       WHERE l.status = 'active'
-       ORDER BY l.created_at DESC`
+       WHERE ${conditions.join(" AND ")}
+       ORDER BY ${orderByClause}`,
+      params
     );
 
     return res.status(200).json({
