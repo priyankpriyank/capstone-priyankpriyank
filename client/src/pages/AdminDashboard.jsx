@@ -10,7 +10,13 @@ function AdminDashboard() {
   const [activeTab, setActiveTab] = useState("users");
   const [users, setUsers] = useState([]);
   const [listings, setListings] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  // Category Admin state (Req 6.6, 6.7, 6.8)
+  const [newCategoryName, setNewCategoryName] = useState("");
+  const [editingCategoryId, setEditingCategoryId] = useState(null);
+  const [editingCategoryName, setEditingCategoryName] = useState("");
 
   // Search & Filter state
   const [userSearch, setUserSearch] = useState("");
@@ -34,9 +40,10 @@ function AdminDashboard() {
     setLoading(true);
     setErrorMsg("");
     try {
-      const [usersRes, listingsRes] = await Promise.all([
+      const [usersRes, listingsRes, categoriesRes] = await Promise.all([
         api.get("/admin/users"),
-        api.get("/admin/listings")
+        api.get("/admin/listings"),
+        api.get("/admin/categories")
       ]);
 
       if (usersRes.data.success) {
@@ -45,11 +52,109 @@ function AdminDashboard() {
       if (listingsRes.data.success) {
         setListings(listingsRes.data.listings || []);
       }
+      if (categoriesRes.data.success) {
+        setCategories(categoriesRes.data.categories || []);
+      }
     } catch (err) {
       console.error("Failed to load admin data:", err);
       setErrorMsg("Failed to load administration data. Please try again.");
     } finally {
       setLoading(false);
+    }
+  }
+
+  // Handle Category Create (Req 6.6)
+  async function handleCreateCategory(e) {
+    e.preventDefault();
+    setErrorMsg("");
+    setSuccessMsg("");
+    const trimmed = newCategoryName.trim();
+    if (trimmed.length < 2) {
+      setErrorMsg("Category name must be at least 2 characters long.");
+      return;
+    }
+
+    setProcessingAction(true);
+    try {
+      const res = await api.post("/admin/categories", { categoryName: trimmed });
+      if (res.data.success) {
+        setSuccessMsg(res.data.message || `Category "${trimmed}" created successfully.`);
+        setCategories((prev) =>
+          [...prev, res.data.category].sort((a, b) =>
+            a.category_name.localeCompare(b.category_name)
+          )
+        );
+        setNewCategoryName("");
+      }
+    } catch (err) {
+      setErrorMsg(err.response?.data?.message || "Failed to create category.");
+    } finally {
+      setProcessingAction(false);
+    }
+  }
+
+  // Handle Category Rename (Req 6.7)
+  async function handleSaveCategoryEdit(categoryId) {
+    setErrorMsg("");
+    setSuccessMsg("");
+    const trimmed = editingCategoryName.trim();
+    if (trimmed.length < 2) {
+      setErrorMsg("Category name must be at least 2 characters long.");
+      return;
+    }
+
+    setProcessingAction(true);
+    try {
+      const res = await api.put(`/admin/categories/${categoryId}`, {
+        categoryName: trimmed
+      });
+      if (res.data.success) {
+        setSuccessMsg(res.data.message || `Category renamed to "${trimmed}".`);
+        setCategories((prev) =>
+          prev
+            .map((c) =>
+              c.category_id === categoryId
+                ? { ...c, category_name: res.data.category.category_name }
+                : c
+            )
+            .sort((a, b) => a.category_name.localeCompare(b.category_name))
+        );
+        setEditingCategoryId(null);
+        setEditingCategoryName("");
+      }
+    } catch (err) {
+      setErrorMsg(err.response?.data?.message || "Failed to rename category.");
+    } finally {
+      setProcessingAction(false);
+    }
+  }
+
+  // Handle Category Deactivate / Reactivate (Req 6.8)
+  async function handleToggleCategoryStatus(category) {
+    setErrorMsg("");
+    setSuccessMsg("");
+    const nextActive = !category.active;
+    setProcessingAction(true);
+
+    try {
+      const res = await api.patch(`/admin/categories/${category.category_id}/status`, {
+        active: nextActive
+      });
+      if (res.data.success) {
+        setSuccessMsg(
+          res.data.message ||
+            `Category "${category.category_name}" is now ${nextActive ? "active" : "deactivated"}.`
+        );
+        setCategories((prev) =>
+          prev.map((c) =>
+            c.category_id === category.category_id ? { ...c, active: nextActive } : c
+          )
+        );
+      }
+    } catch (err) {
+      setErrorMsg(err.response?.data?.message || "Failed to update category status.");
+    } finally {
+      setProcessingAction(false);
     }
   }
 
@@ -225,6 +330,20 @@ function AdminDashboard() {
         >
           📦 Marketplace Listings ({listings.length})
         </button>
+        <button
+          id="tab-btn-categories"
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "categories"}
+          className={`admin-tab-btn ${activeTab === "categories" ? "active" : ""}`}
+          onClick={() => {
+            setActiveTab("categories");
+            setSuccessMsg("");
+            setErrorMsg("");
+          }}
+        >
+          🏷️ Categories ({categories.length})
+        </button>
       </div>
 
       {loading ? (
@@ -385,7 +504,7 @@ function AdminDashboard() {
             </table>
           </div>
         </section>
-      ) : (
+      ) : activeTab === "listings" ? (
         /* ================= LISTING MODERATION SECTION (Req 6.4, 6.5) ================= */
         <section className="admin-section" aria-label="Listing Moderation">
           <div className="admin-controls-bar">
@@ -484,6 +603,161 @@ function AdminDashboard() {
                       </td>
                     </tr>
                   ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ) : (
+        /* ================= CATEGORY ADMINISTRATION SECTION (Req 6.6, 6.7, 6.8) ================= */
+        <section className="admin-section" aria-label="Category Administration">
+          <form className="admin-category-create-form" onSubmit={handleCreateCategory}>
+            <div className="admin-category-input-group">
+              <label htmlFor="admin-new-category-input" className="sr-only">
+                New Category Name
+              </label>
+              <input
+                id="admin-new-category-input"
+                type="text"
+                className="admin-input-plain"
+                placeholder="Enter new category name (e.g., Automotive, Textbooks)..."
+                value={newCategoryName}
+                onChange={(e) => setNewCategoryName(e.target.value)}
+                maxLength={60}
+                required
+              />
+              <button
+                id="btn-create-category"
+                type="submit"
+                className="btn-primary-admin"
+                disabled={processingAction}
+              >
+                + Add Category
+              </button>
+            </div>
+          </form>
+
+          <div className="admin-table-container">
+            <table className="admin-table" aria-label="Marketplace categories table">
+              <thead>
+                <tr>
+                  <th scope="col">ID</th>
+                  <th scope="col">Category Name</th>
+                  <th scope="col">Listings</th>
+                  <th scope="col">Status</th>
+                  <th scope="col" style={{ textAlign: "right" }}>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {categories.length === 0 ? (
+                  <tr>
+                    <td colSpan="5" className="admin-table-empty">
+                      No categories found. Add your first category above.
+                    </td>
+                  </tr>
+                ) : (
+                  categories.map((cat) => {
+                    const isEditing = editingCategoryId === cat.category_id;
+                    return (
+                      <tr key={cat.category_id} id={`category-row-${cat.category_id}`}>
+                        <td>
+                          <span className="user-cell-id">#{cat.category_id}</span>
+                        </td>
+                        <td>
+                          {isEditing ? (
+                            <input
+                              id={`edit-cat-input-${cat.category_id}`}
+                              type="text"
+                              className="admin-input-inline"
+                              value={editingCategoryName}
+                              onChange={(e) => setEditingCategoryName(e.target.value)}
+                              maxLength={60}
+                              aria-label="Edit category name"
+                            />
+                          ) : (
+                            <span
+                              id={`cat-name-${cat.category_id}`}
+                              className="user-cell-name"
+                            >
+                              {cat.category_name}
+                            </span>
+                          )}
+                        </td>
+                        <td>
+                          <span className="listings-count-badge">
+                            {cat.listings_count || 0} items
+                          </span>
+                        </td>
+                        <td>
+                          <span
+                            id={`cat-status-${cat.category_id}`}
+                            className={`status-pill ${
+                              cat.active ? "status-active" : "status-deactivated"
+                            }`}
+                          >
+                            {cat.active ? "active" : "deactivated"}
+                          </span>
+                        </td>
+                        <td style={{ textAlign: "right" }}>
+                          <div className="action-buttons-group">
+                            {isEditing ? (
+                              <>
+                                <button
+                                  id={`btn-save-cat-${cat.category_id}`}
+                                  type="button"
+                                  className="btn-action btn-action-reactivate"
+                                  disabled={processingAction}
+                                  onClick={() => handleSaveCategoryEdit(cat.category_id)}
+                                >
+                                  Save
+                                </button>
+                                <button
+                                  id={`btn-cancel-cat-${cat.category_id}`}
+                                  type="button"
+                                  className="btn-action"
+                                  disabled={processingAction}
+                                  onClick={() => {
+                                    setEditingCategoryId(null);
+                                    setEditingCategoryName("");
+                                  }}
+                                >
+                                  Cancel
+                                </button>
+                              </>
+                            ) : (
+                              <>
+                                <button
+                                  id={`btn-edit-cat-${cat.category_id}`}
+                                  type="button"
+                                  className="btn-action btn-action-edit"
+                                  disabled={processingAction}
+                                  onClick={() => {
+                                    setEditingCategoryId(cat.category_id);
+                                    setEditingCategoryName(cat.category_name);
+                                  }}
+                                >
+                                  ✏️ Rename
+                                </button>
+                                <button
+                                  id={`btn-toggle-cat-${cat.category_id}`}
+                                  type="button"
+                                  className={`btn-action ${
+                                    cat.active
+                                      ? "btn-action-deactivate"
+                                      : "btn-action-reactivate"
+                                  }`}
+                                  disabled={processingAction}
+                                  onClick={() => handleToggleCategoryStatus(cat)}
+                                >
+                                  {cat.active ? "Deactivate" : "Reactivate"}
+                                </button>
+                              </>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
                 )}
               </tbody>
             </table>
