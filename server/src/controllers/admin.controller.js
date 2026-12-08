@@ -1,4 +1,8 @@
 const pool = require("../config/database");
+const {
+  validateCategoryName,
+  validateCategoryStatus
+} = require("../validators/category.validator");
 
 /**
  * Controller: Admin Moderation
@@ -203,10 +207,214 @@ async function deleteListing(req, res) {
   }
 }
 
+/**
+ * GET /api/admin/categories
+ * Retrieve all categories (active and deactivated) with listing counts
+ */
+async function getAllCategories(req, res) {
+  try {
+    const result = await pool.query(
+      `SELECT 
+         c.category_id,
+         c.category_name,
+         c.active,
+         COUNT(l.listing_id)::int AS listings_count
+       FROM categories c
+       LEFT JOIN listings l ON l.category_id = c.category_id
+       GROUP BY c.category_id, c.category_name, c.active
+       ORDER BY c.category_name ASC`
+    );
+
+    return res.status(200).json({
+      success: true,
+      categories: result.rows
+    });
+  } catch (error) {
+    console.error("Admin getAllCategories error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to retrieve categories"
+    });
+  }
+}
+
+/**
+ * POST /api/admin/categories
+ * Requirement 6.6: Allow admin to create a category
+ */
+async function createCategory(req, res) {
+  const { categoryName } = req.body;
+  const validation = validateCategoryName(categoryName);
+
+  if (!validation.isValid) {
+    return res.status(400).json({
+      success: false,
+      message: validation.errors.categoryName,
+      errors: validation.errors
+    });
+  }
+
+  try {
+    const existing = await pool.query(
+      "SELECT category_id FROM categories WHERE LOWER(category_name) = LOWER($1)",
+      [validation.sanitizedName]
+    );
+
+    if (existing.rows.length > 0) {
+      return res.status(409).json({
+        success: false,
+        message: "A category with this name already exists"
+      });
+    }
+
+    const result = await pool.query(
+      `INSERT INTO categories (category_name, active)
+       VALUES ($1, true)
+       RETURNING category_id, category_name, active`,
+      [validation.sanitizedName]
+    );
+
+    return res.status(201).json({
+      success: true,
+      message: "Category created successfully",
+      category: { ...result.rows[0], listings_count: 0 }
+    });
+  } catch (error) {
+    console.error("Admin createCategory error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to create category"
+    });
+  }
+}
+
+/**
+ * PUT /api/admin/categories/:categoryId
+ * Requirement 6.7: Allow admin to edit a category name
+ */
+async function updateCategory(req, res) {
+  const { categoryId } = req.params;
+  const { categoryName } = req.body;
+  const validation = validateCategoryName(categoryName);
+
+  if (!validation.isValid) {
+    return res.status(400).json({
+      success: false,
+      message: validation.errors.categoryName,
+      errors: validation.errors
+    });
+  }
+
+  try {
+    const check = await pool.query(
+      "SELECT category_id FROM categories WHERE category_id = $1",
+      [categoryId]
+    );
+
+    if (check.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Category not found"
+      });
+    }
+
+    const duplicate = await pool.query(
+      "SELECT category_id FROM categories WHERE LOWER(category_name) = LOWER($1) AND category_id <> $2",
+      [validation.sanitizedName, categoryId]
+    );
+
+    if (duplicate.rows.length > 0) {
+      return res.status(409).json({
+        success: false,
+        message: "Another category with this name already exists"
+      });
+    }
+
+    const updated = await pool.query(
+      `UPDATE categories
+       SET category_name = $1
+       WHERE category_id = $2
+       RETURNING category_id, category_name, active`,
+      [validation.sanitizedName, categoryId]
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Category updated successfully",
+      category: updated.rows[0]
+    });
+  } catch (error) {
+    console.error("Admin updateCategory error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to update category"
+    });
+  }
+}
+
+/**
+ * PATCH /api/admin/categories/:categoryId/status
+ * Requirement 6.8: Allow admin to deactivate (or reactivate) a category
+ * Deactivated categories cannot be selected for new listings.
+ */
+async function updateCategoryStatus(req, res) {
+  const { categoryId } = req.params;
+  const { active } = req.body;
+
+  const validation = validateCategoryStatus(active);
+  if (!validation.isValid) {
+    return res.status(400).json({
+      success: false,
+      message: validation.errors.active,
+      errors: validation.errors
+    });
+  }
+
+  try {
+    const check = await pool.query(
+      "SELECT category_id FROM categories WHERE category_id = $1",
+      [categoryId]
+    );
+
+    if (check.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Category not found"
+      });
+    }
+
+    const updated = await pool.query(
+      `UPDATE categories
+       SET active = $1
+       WHERE category_id = $2
+       RETURNING category_id, category_name, active`,
+      [active, categoryId]
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: active
+        ? "Category reactivated successfully"
+        : "Category deactivated successfully",
+      category: updated.rows[0]
+    });
+  } catch (error) {
+    console.error("Admin updateCategoryStatus error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to update category status"
+    });
+  }
+}
+
 module.exports = {
   getAllUsers,
   updateUserStatus,
   getAllListings,
-  deleteListing
+  deleteListing,
+  getAllCategories,
+  createCategory,
+  updateCategory,
+  updateCategoryStatus
 };
 

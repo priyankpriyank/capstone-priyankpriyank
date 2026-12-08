@@ -5,7 +5,11 @@ const {
   getAllUsers,
   updateUserStatus,
   getAllListings,
-  deleteListing
+  deleteListing,
+  getAllCategories,
+  createCategory,
+  updateCategory,
+  updateCategoryStatus
 } = require("../controllers/admin.controller");
 
 // All admin routes require authentication AND admin privileges (Req 1.5)
@@ -19,6 +23,12 @@ router.patch("/users/:userId/status", updateUserStatus);
 // Listing Moderation (Req 6.4, 6.5)
 router.get("/listings", getAllListings);
 router.delete("/listings/:listingId", deleteListing);
+
+// Category Administration (Req 6.6, 6.7, 6.8)
+router.get("/categories", getAllCategories);
+router.post("/categories", createCategory);
+router.put("/categories/:categoryId", updateCategory);
+router.patch("/categories/:categoryId/status", updateCategoryStatus);
 
 module.exports = router;
 
