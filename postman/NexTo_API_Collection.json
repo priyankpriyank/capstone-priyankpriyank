@@ -60,6 +60,11 @@
       "key": "targetUserId",
       "value": "",
       "type": "string"
+    },
+    {
+      "key": "adminCategoryId",
+      "value": "",
+      "type": "string"
     }
   ],
   "item": [
@@ -1409,6 +1414,163 @@
             "listings",
             "{{listingId}}"
           ]
+        }
+      }
+    },
+    {
+      "name": "30. Admin - Create Category (Req 6.6)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "pm.collectionVariables.set('newCatName', 'NewmanCat_' + Date.now());"
+            ],
+            "type": "text/javascript"
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 201 Created', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "const jsonData = pm.response.json();",
+              "pm.test('Category created and stored', function () {",
+              "    pm.expect(jsonData.success).to.be.true;",
+              "    pm.expect(jsonData.category.category_id).to.exist;",
+              "    pm.collectionVariables.set('adminCategoryId', String(jsonData.category.category_id));",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"categoryName\": \"{{newCatName}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/admin/categories",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "admin", "categories"]
+        }
+      }
+    },
+    {
+      "name": "31. Admin - Rename Category (Req 6.7)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const jsonData = pm.response.json();",
+              "pm.test('Category renamed successfully', function () {",
+              "    pm.expect(jsonData.success).to.be.true;",
+              "    pm.expect(jsonData.category.category_name).to.include('Renamed');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"categoryName\": \"{{newCatName}}_Renamed\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/admin/categories/{{adminCategoryId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "admin", "categories", "{{adminCategoryId}}"]
+        }
+      }
+    },
+    {
+      "name": "32. Admin - Deactivate Category (Req 6.8)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const jsonData = pm.response.json();",
+              "pm.test('Category deactivated', function () {",
+              "    pm.expect(jsonData.success).to.be.true;",
+              "    pm.expect(jsonData.category.active).to.be.false;",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"active\": false\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/admin/categories/{{adminCategoryId}}/status",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "admin", "categories", "{{adminCategoryId}}", "status"]
+        }
+      }
+    },
+    {
+      "name": "33. Listings - Block Deactivated Category on Create (Req 6.8)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 400 Bad Request', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "const jsonData = pm.response.json();",
+              "pm.test('Rejects deactivated category', function () {",
+              "    pm.expect(jsonData.success).to.be.false;",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{authToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Blocked Cat Listing\",\n  \"description\": \"Testing inactive category rejection\",\n  \"price\": 25.00,\n  \"categoryId\": \"{{adminCategoryId}}\",\n  \"photos\": [\"/uploads/sample.jpg\"]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/listings",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "listings"]
         }
       }
     }

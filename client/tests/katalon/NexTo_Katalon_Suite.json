@@ -325,6 +325,38 @@
         { "command": "click", "target": "id=nav-btn-logout", "value": "" },
         { "command": "waitForElementPresent", "target": "id=login-submit-btn", "value": "5000" }
       ]
+    },
+    {
+      "id": "fe-08",
+      "name": "FE-08_Admin_Category_Management",
+      "commands": [
+        { "command": "storeEval", "target": "\"KatalonCat \" + new Date().getTime().toString().slice(-4)", "value": "newCatName" },
+        { "command": "storeEval", "target": "\"RenamedCat \" + new Date().getTime().toString().slice(-4)", "value": "renamedCatName" },
+        { "command": "open", "target": "/login", "value": "" },
+        { "command": "waitForElementPresent", "target": "id=email", "value": "5000" },
+        { "command": "type", "target": "id=email", "value": "admin@nexto.com" },
+        { "command": "type", "target": "id=password", "value": "P@ssw0rd1!" },
+        { "command": "click", "target": "id=login-submit-btn", "value": "" },
+        { "command": "waitForElementPresent", "target": "id=nav-link-admin", "value": "5000" },
+        { "command": "click", "target": "id=nav-link-admin", "value": "" },
+        { "command": "waitForElementPresent", "target": "id=tab-btn-categories", "value": "5000" },
+        { "command": "click", "target": "id=tab-btn-categories", "value": "" },
+        { "command": "waitForElementPresent", "target": "id=admin-new-category-input", "value": "5000" },
+        { "command": "type", "target": "id=admin-new-category-input", "value": "${newCatName}" },
+        { "command": "click", "target": "id=btn-create-category", "value": "" },
+        { "command": "waitForElementPresent", "target": "id=admin-action-success-msg", "value": "5000" },
+        { "command": "click", "target": "css=.btn-action-edit", "value": "" },
+        { "command": "waitForElementPresent", "target": "css=.admin-input-inline", "value": "3000" },
+        { "command": "type", "target": "css=.admin-input-inline", "value": "${renamedCatName}" },
+        { "command": "click", "target": "css=.btn-action-reactivate", "value": "" },
+        { "command": "waitForElementPresent", "target": "id=admin-action-success-msg", "value": "5000" },
+        { "command": "click", "target": "css=.btn-action-deactivate", "value": "" },
+        { "command": "waitForElementPresent", "target": "id=admin-action-success-msg", "value": "5000" },
+        { "command": "click", "target": "css=.btn-action-reactivate", "value": "" },
+        { "command": "waitForElementPresent", "target": "id=admin-action-success-msg", "value": "5000" },
+        { "command": "click", "target": "id=nav-btn-logout", "value": "" },
+        { "command": "waitForElementPresent", "target": "id=login-submit-btn", "value": "5000" }
+      ]
     }
   ]
 }

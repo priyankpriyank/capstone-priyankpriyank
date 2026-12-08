@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head profile="http://selenium-ide.openqa.org/profiles/test-case">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<link rel="selenium.base" href="http://localhost:5173" />
+<title>FE-08_Admin_Category_Management</title>
+</head>
+<body>
+<table cellpadding="1" cellspacing="1" border="1">
+<thead>
+<tr><td rowspan="1" colspan="3">FE-08: Admin Category Management Flow (Req 6.6, 6.7, 6.8, Week 9)</td></tr>
+</thead>
+<tbody>
+<!-- 1. Generate Unique Category Names -->
+<tr>
+	<td>storeEval</td>
+	<td>&quot;KatalonCat &quot; + new Date().getTime().toString().slice(-4)</td>
+	<td>newCatName</td>
+</tr>
+<tr>
+	<td>storeEval</td>
+	<td>&quot;RenamedCat &quot; + new Date().getTime().toString().slice(-4)</td>
+	<td>renamedCatName</td>
+</tr>
+
+<!-- 2. Login as Admin -->
+<tr>
+	<td>open</td>
+	<td>/login</td>
+	<td></td>
+</tr>
+<tr>
+	<td>waitForElementPresent</td>
+	<td>id=email</td>
+	<td>5000</td>
+</tr>
+<tr>
+	<td>type</td>
+	<td>id=email</td>
+	<td>admin@nexto.com</td>
+</tr>
+<tr>
+	<td>type</td>
+	<td>id=password</td>
+	<td>P@ssw0rd1!</td>
+</tr>
+<tr>
+	<td>click</td>
+	<td>id=login-submit-btn</td>
+	<td></td>
+</tr>
+<tr>
+	<td>waitForElementPresent</td>
+	<td>id=nav-link-admin</td>
+	<td>5000</td>
+</tr>
+
+<!-- 3. Open Admin Panel -> Categories Tab -->
+<tr>
+	<td>click</td>
+	<td>id=nav-link-admin</td>
+	<td></td>
+</tr>
+<tr>
+	<td>waitForElementPresent</td>
+	<td>id=tab-btn-categories</td>
+	<td>5000</td>
+</tr>
+<tr>
+	<td>click</td>
+	<td>id=tab-btn-categories</td>
+	<td></td>
+</tr>
+<tr>
+	<td>waitForElementPresent</td>
+	<td>id=admin-new-category-input</td>
+	<td>5000</td>
+</tr>
+
+<!-- 4. Create New Category (Req 6.6) -->
+<tr>
+	<td>type</td>
+	<td>id=admin-new-category-input</td>
+	<td>${newCatName}</td>
+</tr>
+<tr>
+	<td>click</td>
+	<td>id=btn-create-category</td>
+	<td></td>
+</tr>
+<tr>
+	<td>waitForElementPresent</td>
+	<td>id=admin-action-success-msg</td>
+	<td>5000</td>
+</tr>
+
+<!-- 5. Rename Category (Req 6.7) -->
+<tr>
+	<td>click</td>
+	<td>css=.btn-action-edit</td>
+	<td></td>
+</tr>
+<tr>
+	<td>waitForElementPresent</td>
+	<td>css=.admin-input-inline</td>
+	<td>3000</td>
+</tr>
+<tr>
+	<td>type</td>
+	<td>css=.admin-input-inline</td>
+	<td>${renamedCatName}</td>
+</tr>
+<tr>
+	<td>click</td>
+	<td>css=.btn-action-reactivate</td>
+	<td></td>
+</tr>
+<tr>
+	<td>waitForElementPresent</td>
+	<td>id=admin-action-success-msg</td>
+	<td>5000</td>
+</tr>
+
+<!-- 6. Deactivate & Reactivate Category (Req 6.8) -->
+<tr>
+	<td>click</td>
+	<td>css=.btn-action-deactivate</td>
+	<td></td>
+</tr>
+<tr>
+	<td>waitForElementPresent</td>
+	<td>id=admin-action-success-msg</td>
+	<td>5000</td>
+</tr>
+<tr>
+	<td>click</td>
+	<td>css=.btn-action-reactivate</td>
+	<td></td>
+</tr>
+<tr>
+	<td>waitForElementPresent</td>
+	<td>id=admin-action-success-msg</td>
+	<td>5000</td>
+</tr>
+
+<!-- 7. Clean Logout -->
+<tr>
+	<td>click</td>
+	<td>id=nav-btn-logout</td>
+	<td></td>
+</tr>
+<tr>
+	<td>waitForElementPresent</td>
+	<td>id=login-submit-btn</td>
+	<td>5000</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>
