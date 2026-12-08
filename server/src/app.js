@@ -11,8 +11,14 @@ const categoryRoutes = require("./routes/category.routes");
 const listingRoutes = require("./routes/listing.routes");
 const messageRoutes = require("./routes/message.routes");
 const adminRoutes = require("./routes/admin.routes");
+const {
+  securityHeaders,
+  apiNotFoundHandler,
+  globalErrorHandler
+} = require("./middleware/security.middleware");
 
 const app = express();
+app.disable("x-powered-by");
 
 const allowedOrigins = [
   "http://localhost:5173",
@@ -39,7 +45,8 @@ app.use(
   })
 );
 
-app.use(express.json());
+app.use(securityHeaders);
+app.use(express.json({ limit: "2mb" }));
 app.use(cookieParser());
 
 // Serve uploaded photos statically
@@ -77,5 +84,9 @@ app.use("/api/categories", categoryRoutes);
 app.use("/api/listings", listingRoutes);
 app.use("/api/messages", messageRoutes);
 app.use("/api/admin", adminRoutes);
+
+// Safe 404 & global error handling (NFR 1.1)
+app.use("/api", apiNotFoundHandler);
+app.use(globalErrorHandler);
 
 module.exports = app;
