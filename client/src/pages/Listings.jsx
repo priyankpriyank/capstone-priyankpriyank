@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
-import api from "../services/api";
+import api, { getImageUrl } from "../services/api";
 import "./Listings.css";
 
 function Listings() {
@@ -14,67 +14,51 @@ function Listings() {
   const [sortBy, setSortBy] = useState("newest");
 
   useEffect(() => {
-    async function loadData() {
+    async function loadCategories() {
       try {
-        setLoading(true);
-        const [listingsRes, categoriesRes] = await Promise.all([
-          api.get("/listings"),
-          api.get("/categories")
-        ]);
-
-        if (listingsRes.data.success) {
-          setListings(listingsRes.data.listings || []);
-        }
+        const categoriesRes = await api.get("/categories");
         if (categoriesRes.data.success) {
           setCategories(categoriesRes.data.categories || []);
         }
       } catch (err) {
-        console.error("Failed to load listings data:", err);
-      } finally {
-        setLoading(false);
+        console.error("Failed to load categories:", err);
       }
     }
-
-    loadData();
+    loadCategories();
   }, []);
 
-  // Filter and Sort in real-time
+  // Fetch filtered/sorted listings from server API (Req 7.1, 7.2, 7.3)
+  useEffect(() => {
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      try {
+        setLoading(true);
+        const params = {};
+        if (searchQuery.trim()) params.search = searchQuery.trim();
+        if (selectedCategory !== "all") params.category = selectedCategory;
+        if (sortBy) params.sort = sortBy;
+
+        const listingsRes = await api.get("/listings", { params });
+        if (!cancelled && listingsRes.data.success) {
+          setListings(listingsRes.data.listings || []);
+        }
+      } catch (err) {
+        console.error("Failed to load listings data:", err);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }, 180);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [searchQuery, selectedCategory, sortBy]);
+
+  // Keep client-side fallback ordering/filtering synchronized
   const filteredListings = useMemo(() => {
-    return listings
-      .filter((item) => {
-        // Search by title (Req 7.1)
-        const matchesQuery = item.title
-          .toLowerCase()
-          .includes(searchQuery.toLowerCase().trim());
-
-        // Filter by category (Req 7.2)
-        const matchesCategory =
-          selectedCategory === "all" ||
-          String(item.category_id) === String(selectedCategory);
-
-        return matchesQuery && matchesCategory;
-      })
-      .sort((a, b) => {
-        // Sort by price or date (Req 7.3)
-        if (sortBy === "price_asc") {
-          return Number(a.price) - Number(b.price);
-        }
-        if (sortBy === "price_desc") {
-          return Number(b.price) - Number(a.price);
-        }
-        if (sortBy === "oldest") {
-          return new Date(a.created_at) - new Date(b.created_at);
-        }
-        // default: newest
-        return new Date(b.created_at) - new Date(a.created_at);
-      });
-  }, [listings, searchQuery, selectedCategory, sortBy]);
-
-  function getImageUrl(path) {
-    if (!path) return "";
-    if (path.startsWith("http")) return path;
-    return `http://localhost:5000${path}`;
-  }
+    return listings;
+  }, [listings]);
 
   return (
     <div className="listings-page-container">

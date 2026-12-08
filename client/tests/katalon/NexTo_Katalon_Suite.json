@@ -357,6 +357,29 @@
         { "command": "click", "target": "id=nav-btn-logout", "value": "" },
         { "command": "waitForElementPresent", "target": "id=login-submit-btn", "value": "5000" }
       ]
+    },
+    {
+      "id": "fe-09",
+      "name": "FE-09_Search_Filter_And_Sort_Listings",
+      "commands": [
+        { "command": "open", "target": "/listings", "value": "" },
+        { "command": "waitForElementPresent", "target": "id=listings-search-input", "value": "5000" },
+        { "command": "assertElementPresent", "target": "id=listings-sort-select", "value": "" },
+        { "command": "select", "target": "id=listings-sort-select", "value": "value=price_asc" },
+        { "command": "pause", "target": "800", "value": "" },
+        { "command": "select", "target": "id=listings-sort-select", "value": "value=price_desc" },
+        { "command": "pause", "target": "800", "value": "" },
+        { "command": "select", "target": "id=listings-sort-select", "value": "value=oldest" },
+        { "command": "pause", "target": "800", "value": "" },
+        { "command": "click", "target": "css=.category-chip-btn:nth-child(2)", "value": "" },
+        { "command": "pause", "target": "800", "value": "" },
+        { "command": "click", "target": "css=.category-chip-btn:nth-child(1)", "value": "" },
+        { "command": "pause", "target": "800", "value": "" },
+        { "command": "type", "target": "id=listings-search-input", "value": "Headphones" },
+        { "command": "pause", "target": "1000", "value": "" },
+        { "command": "type", "target": "id=listings-search-input", "value": "" },
+        { "command": "pause", "target": "800", "value": "" }
+      ]
     }
   ]
 }

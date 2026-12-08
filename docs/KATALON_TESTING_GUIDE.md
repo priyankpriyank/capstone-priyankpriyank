@@ -16,6 +16,7 @@ This guide documents how to execute the automated frontend tests for **NexTo** u
 | **FE-06** | `FE-06_Messaging_Thread_Reuse_And_Inbox` | Seller creates listing → Buyer sends inquiry from details → Redirect to chat → Thread reuse message → Seller checks inbox & replies | **Req 5.1, 5.2, 5.3, 5.4, 5.5 (Week 7)** |
 | **FE-07** | `FE-07_Admin_Moderation_Users_And_Listings` | Regular user blocked from `/admin` → Admin logs in → Views users & deactivates/reactivates member → Views listings & deletes listing with modal | **Req 6.1 - 6.5, 1.5 (Week 8)** |
 | **FE-08** | `FE-08_Admin_Category_Management` | Admin logs in → Categories tab → Create category → Rename category → Deactivate & reactivate category | **Req 6.6 - 6.8 (Week 9)** |
+| **FE-09** | `FE-09_Search_Filter_And_Sort_Listings` | Open `/listings` → Sort by price asc/desc & oldest → Filter by category chip → Search by title | **Req 7.1 - 7.3 (Week 10)** |
 
 ---
 

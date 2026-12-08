@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head profile="http://selenium-ide.openqa.org/profiles/test-case">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<link rel="selenium.base" href="http://localhost:5173" />
+<title>FE-09_Search_Filter_And_Sort_Listings</title>
+</head>
+<body>
+<table cellpadding="1" cellspacing="1" border="1">
+<thead>
+<tr><td rowspan="1" colspan="3">FE-09: Search, Filter by Category, and Sort Listings (Req 7.1, 7.2, 7.3, Week 10)</td></tr>
+</thead>
+<tbody>
+<!-- 1. Open Public Listings Feed -->
+<tr>
+	<td>open</td>
+	<td>/listings</td>
+	<td></td>
+</tr>
+<tr>
+	<td>waitForElementPresent</td>
+	<td>id=listings-search-input</td>
+	<td>5000</td>
+</tr>
+<tr>
+	<td>assertElementPresent</td>
+	<td>id=listings-sort-select</td>
+	<td></td>
+</tr>
+
+<!-- 2. Sort by Price Low to High & High to Low (Req 7.3) -->
+<tr>
+	<td>select</td>
+	<td>id=listings-sort-select</td>
+	<td>value=price_asc</td>
+</tr>
+<tr>
+	<td>pause</td>
+	<td>800</td>
+	<td></td>
+</tr>
+<tr>
+	<td>select</td>
+	<td>id=listings-sort-select</td>
+	<td>value=price_desc</td>
+</tr>
+<tr>
+	<td>pause</td>
+	<td>800</td>
+	<td></td>
+</tr>
+<tr>
+	<td>select</td>
+	<td>id=listings-sort-select</td>
+	<td>value=oldest</td>
+</tr>
+<tr>
+	<td>pause</td>
+	<td>800</td>
+	<td></td>
+</tr>
+
+<!-- 3. Filter by Category Chip (Req 7.2) -->
+<tr>
+	<td>click</td>
+	<td>css=.category-chip-btn:nth-child(2)</td>
+	<td></td>
+</tr>
+<tr>
+	<td>pause</td>
+	<td>800</td>
+	<td></td>
+</tr>
+<tr>
+	<td>click</td>
+	<td>css=.category-chip-btn:nth-child(1)</td>
+	<td></td>
+</tr>
+<tr>
+	<td>pause</td>
+	<td>800</td>
+	<td></td>
+</tr>
+
+<!-- 4. Search by Title (Req 7.1) -->
+<tr>
+	<td>type</td>
+	<td>id=listings-search-input</td>
+	<td>Headphones</td>
+</tr>
+<tr>
+	<td>pause</td>
+	<td>1000</td>
+	<td></td>
+</tr>
+<tr>
+	<td>type</td>
+	<td>id=listings-search-input</td>
+	<td></td>
+</tr>
+<tr>
+	<td>pause</td>
+	<td>800</td>
+	<td></td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

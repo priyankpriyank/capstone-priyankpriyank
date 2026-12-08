@@ -1573,6 +1573,103 @@
           "path": ["api", "listings"]
         }
       }
+    },
+    {
+      "name": "34. Listings - Search by Title (Req 7.1)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const jsonData = pm.response.json();",
+              "pm.test('Search returns valid listings array', function () {",
+              "    pm.expect(jsonData.success).to.be.true;",
+              "    pm.expect(jsonData.listings).to.be.an('array');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/listings?search=Headphones",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "listings"],
+          "query": [{ "key": "search", "value": "Headphones" }]
+        }
+      }
+    },
+    {
+      "name": "35. Listings - Filter by Category (Req 7.2)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const jsonData = pm.response.json();",
+              "pm.test('Category filter returns only matching category listings', function () {",
+              "    pm.expect(jsonData.success).to.be.true;",
+              "    pm.expect(jsonData.listings).to.be.an('array');",
+              "    jsonData.listings.forEach(l => pm.expect(String(l.category_id)).to.equal(String(pm.collectionVariables.get('categoryId'))));",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/listings?category={{categoryId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "listings"],
+          "query": [{ "key": "category", "value": "{{categoryId}}" }]
+        }
+      }
+    },
+    {
+      "name": "36. Listings - Sort by Price Ascending (Req 7.3)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const jsonData = pm.response.json();",
+              "pm.test('Results are sorted in ascending price order', function () {",
+              "    pm.expect(jsonData.success).to.be.true;",
+              "    const prices = jsonData.listings.map(l => Number(l.price));",
+              "    for (let i = 1; i < prices.length; i++) {",
+              "        pm.expect(prices[i]).to.be.at.least(prices[i - 1]);",
+              "    }",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/listings?sort=price_asc",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "listings"],
+          "query": [{ "key": "sort", "value": "price_asc" }]
+        }
+      }
     }
   ]
 }
