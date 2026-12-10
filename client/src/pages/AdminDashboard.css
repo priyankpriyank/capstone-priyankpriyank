@@ -378,28 +378,16 @@
   border-color: #fde68a;
 }
 
-.btn-action-deactivate:hover:not(:disabled) {
-  background: #fef3c7;
-}
-
 .btn-action-ban {
   background: #fef2f2;
   color: #b91c1c;
   border-color: #fecaca;
 }
 
-.btn-action-ban:hover:not(:disabled) {
-  background: #fee2e2;
-}
-
 .btn-action-reactivate {
   background: #f0fdf4;
   color: #15803d;
   border-color: #bbf7d0;
-}
-
-.btn-action-reactivate:hover:not(:disabled) {
-  background: #dcfce7;
 }
 
 .btn-action-delete {
