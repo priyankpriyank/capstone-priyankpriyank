@@ -52,6 +52,14 @@ app.use(cookieParser());
 // Serve uploaded photos statically
 app.use("/uploads", express.static(path.resolve(__dirname, "../uploads")));
 
+app.get("/", (req, res) => {
+  res.json({
+    success: true,
+    message: "NexTo E-Commerce API is live",
+    health: "/api/health"
+  });
+});
+
 app.get("/api/health", (req, res) => {
   res.json({
     success: true,
