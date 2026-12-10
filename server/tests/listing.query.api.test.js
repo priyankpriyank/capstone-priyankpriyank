@@ -64,7 +64,9 @@ describe("Listings Search, Filter & Sort API Queries (Req 7.1, 7.2, 7.3, NFR 2.1
   });
 
   test("API-Q01: searches listings by title case-insensitively (Req 7.1)", async () => {
-    const res = await request(app).get(`/api/listings?search=${encodeURIComponent(tag.toLowerCase() + " monitor")}`);
+    const res = await request(app).get(
+      `/api/listings?search=${encodeURIComponent(tag.toLowerCase() + " premium monitor")}`
+    );
 
     expect(res.statusCode).toBe(200);
     expect(res.body.success).toBe(true);
