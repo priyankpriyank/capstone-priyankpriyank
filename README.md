@@ -93,13 +93,3 @@ npx newman run postman/NexTo_API_Collection.json
 ### 3. Frontend Automated E2E Tests (Katalon Recorder — 9 Flows)
 Open **Katalon Recorder** in Chrome/Edge and load:
 - `client/tests/katalon/NexTo_Katalon_Suite.json` (`FE-01` through `FE-09`)
-
-See [docs/KATALON_TESTING_GUIDE.md](docs/KATALON_TESTING_GUIDE.md) for step-by-step instructions.
-
----
-
-## 📚 Additional Documentation
-- [Deployment Guide (Render + Supabase)](docs/DEPLOYMENT_GUIDE.md)
-- [Katalon Frontend Testing Guide](docs/KATALON_TESTING_GUIDE.md)
-- [Requirements Traceability Matrix](docs/REQUIREMENTS_TRACEABILITY_MATRIX.md)
-- [Security & Accessibility Audit Report](docs/SECURITY_AND_ACCESSIBILITY_REPORT.md)
