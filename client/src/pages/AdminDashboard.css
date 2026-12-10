@@ -250,10 +250,6 @@
   border-bottom: none;
 }
 
-.admin-table tr:hover {
-  background: #f9fafb;
-}
-
 .admin-table-empty {
   text-align: center;
   padding: 48px 24px;
